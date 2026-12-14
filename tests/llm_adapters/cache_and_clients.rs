@@ -72,6 +72,48 @@ async fn opencode_go_responses_maps_text_and_tool_continuation() {
 }
 
 #[tokio::test]
+async fn opencode_go_responses_sends_auto_for_every_tool_choice() {
+    // The Go Responses relay (muse-ember-1.1-free et al.) accepts only `"auto"`: `none`,
+    // `required` and named choices return 400 `invalid_request_error` on `tool_choice`.
+    // Wattly's settings test and plan-quality evaluator send `None` with no tools; the
+    // adapter must still emit `"auto"` (with an empty tool list nothing can be called).
+    let server = MockServer::start().await;
+    let client = opencode_go_client(&server.base_url);
+    let config = LlmProviderConfig {
+        provider: LlmProvider::OpenCodeGo,
+        model: "muse-ember-1.1-free".to_string(),
+        api_key: "go-test-key".to_string(),
+        base_url: None,
+    };
+    for choice in [
+        LlmToolChoice::None,
+        LlmToolChoice::Auto,
+        LlmToolChoice::Required,
+        LlmToolChoice::Named("lookupWorkout".to_string()),
+    ] {
+        let mut request = sample_request();
+        request.tool_choice = choice;
+        client.chat(config.clone(), request).await.unwrap();
+    }
+    let requests = server.requests();
+    assert_eq!(requests.len(), 4);
+    assert!(requests.iter().all(|request| request.path == "/responses"));
+    assert!(
+        requests
+            .iter()
+            .all(|request| request.body["tool_choice"] == "auto"),
+        "every Go Responses request must send tool_choice=auto: {:?}",
+        requests
+            .iter()
+            .map(|r| &r.body["tool_choice"])
+            .collect::<Vec<_>>()
+    );
+    assert!(requests
+        .iter()
+        .all(|request| request.body["model"] == "muse-ember-1.1-free"));
+}
+
+#[tokio::test]
 async fn opencode_go_generates_distinct_sessions_when_not_supplied() {
     let server = MockServer::start().await;
     let client = opencode_go_client(&server.base_url);
