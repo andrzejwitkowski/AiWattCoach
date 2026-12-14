@@ -401,8 +401,8 @@ where
                     continue;
                 }
                 newest_seen_cursor = match newest_seen_cursor {
-                    Some(current) => Some(std::cmp::max(current, updated_at.clone())),
-                    None => Some(updated_at.clone()),
+                    Some(current) => Some(std::cmp::max(current, updated_at)),
+                    None => Some(updated_at),
                 };
                 if workout.workout_summary.is_some() {
                     workouts_to_import.push(workout);

@@ -14,7 +14,8 @@ pub fn protocol_for_model(model: &str) -> Option<Protocol> {
         | "grok-4.6"
         | "grok-4.7"
         | "muse-spark-1.2-contributor"
-        | "muse-spark-1.3-contributor" => Some(Protocol::Responses),
+        | "muse-spark-1.3-contributor"
+        | "muse-ember-1.1-free" => Some(Protocol::Responses),
         "minimax-m3" | "minimax-m2.7" | "qwen3.8-max" | "qwen3.8-flash" | "qwen3.7-plus" => {
             Some(Protocol::Messages)
         }
@@ -49,6 +50,10 @@ mod tests {
     fn catalog_routes_luna_to_responses_and_other_go_models() {
         assert_eq!(
             protocol_for_model("gpt-5.6-luna"),
+            Some(Protocol::Responses)
+        );
+        assert_eq!(
+            protocol_for_model("muse-ember-1.1-free"),
             Some(Protocol::Responses)
         );
         assert_eq!(
