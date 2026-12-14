@@ -310,12 +310,15 @@ fn messages_role(role: LlmMessageRole) -> &'static str {
     }
 }
 fn responses_tool_choice(choice: &LlmToolChoice) -> Value {
-    match choice {
-        LlmToolChoice::None => json!("none"),
-        LlmToolChoice::Auto => json!("auto"),
-        LlmToolChoice::Required => json!("required"),
-        LlmToolChoice::Named(name) => json!({"type":"function","name":name}),
-    }
+    // The OpenCode Go Responses relay rejects every non-`auto` choice: its error for
+    // `muse-ember-1.1-free` (and the other Go Responses models) is
+    // `only "auto" is supported for tool_choice. "none", "required", and named function
+    // choices are not currently supported`. Wattly sends `none` whenever a request has no
+    // tools (settings test, plan-quality evaluator) and whenever it wants tool use
+    // suppressed; with an empty tool list `auto` cannot call anything, and with tools the
+    // loop itself decides. Collapse every choice to `auto` so no Go Responses request 400s.
+    let _ = choice;
+    json!("auto")
 }
 fn messages_tool_choice(choice: &LlmToolChoice) -> Value {
     match choice {
