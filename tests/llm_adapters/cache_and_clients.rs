@@ -73,7 +73,7 @@ async fn opencode_go_responses_maps_text_and_tool_continuation() {
 
 #[tokio::test]
 async fn opencode_go_responses_sends_auto_for_every_tool_choice() {
-    // The Go Responses relay (muse-ember-1.1-free et al.) accepts only `"auto"`: `none`,
+    // The Go Responses relay (muse-ember-1.1 et al.) accepts only `"auto"`: `none`,
     // `required` and named choices return 400 `invalid_request_error` on `tool_choice`.
     // Wattly's settings test and plan-quality evaluator send `None` with no tools; the
     // adapter must still emit `"auto"` (with an empty tool list nothing can be called).
@@ -81,7 +81,7 @@ async fn opencode_go_responses_sends_auto_for_every_tool_choice() {
     let client = opencode_go_client(&server.base_url);
     let config = LlmProviderConfig {
         provider: LlmProvider::OpenCodeGo,
-        model: "muse-ember-1.1-free".to_string(),
+        model: "muse-ember-1.1".to_string(),
         api_key: "go-test-key".to_string(),
         base_url: None,
     };
@@ -110,7 +110,7 @@ async fn opencode_go_responses_sends_auto_for_every_tool_choice() {
     );
     assert!(requests
         .iter()
-        .all(|request| request.body["model"] == "muse-ember-1.1-free"));
+        .all(|request| request.body["model"] == "muse-ember-1.1"));
 }
 
 #[tokio::test]
