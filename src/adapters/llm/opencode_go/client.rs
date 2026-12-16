@@ -311,7 +311,7 @@ fn messages_role(role: LlmMessageRole) -> &'static str {
 }
 fn responses_tool_choice(choice: &LlmToolChoice) -> Value {
     // The OpenCode Go Responses relay rejects every non-`auto` choice: its error for
-    // `muse-ember-1.1-free` (and the other Go Responses models) is
+    // `muse-ember-1.1` (and the other Go Responses models) is
     // `only "auto" is supported for tool_choice. "none", "required", and named function
     // choices are not currently supported`. Wattly sends `none` whenever a request has no
     // tools (settings test, plan-quality evaluator) and whenever it wants tool use
